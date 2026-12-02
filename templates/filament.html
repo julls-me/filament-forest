@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="sub">Усього котушок: {{ total }}</p>
+<form class="bar">
+  <input name="q" value="{{ q }}" placeholder="Колір або виробник" aria-label="Пошук">
+  <select name="type" aria-label="Тип"><option value="">Усі типи</option>
+    {% for t in TYPES %}<option {% if t == kind %}selected{% endif %}>{{ t }}</option>{% endfor %}
+  </select>
+  <button>Знайти</button>
+</form>
+<a class="button primary" href="{{ url_for('filament_form') }}">Додати філамент</a>
+{% for r in rows %}
+<article {% if r.count <= LOW_STOCK %}class="low"{% endif %}>
+  <span class="dot" style="background: {{ r.hex }}"></span>
+  <div class="info"><b>{{ r.color }}</b><span class="sub">{{ r.type }} · {{ r.maker }}</span>
+    {% if r.count <= LOW_STOCK %}<span class="tag">ДОЗАМОВИТИ</span>{% endif %}</div>
+  <a class="button" href="{{ url_for('filament_form', row_id=r.id) }}">Змінити</a>
+  <form method="post" action="{{ url_for('step', row_id=r.id) }}" class="count">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <button name="delta" value="-1" aria-label="Мінус котушка">−</button>
+    <strong>{{ r.count }}</strong>
+    <button name="delta" value="1" aria-label="Плюс котушка">+</button>
+  </form>
+</article>
+{% else %}
+<p class="sub">Нічого немає. Додай філамент або зміни пошук.</p>
+{% endfor %}
+{% endblock %}

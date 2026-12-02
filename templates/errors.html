@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+{% for id, name in PRINTERS.items() %}<p><b>Bambu {{ name }}</b>: не вирішено {{ opened[id] }}</p>{% endfor %}
+<form class="bar">
+  <select name="printer" aria-label="Принтер"><option value="">Обидва принтери</option>
+    {% for id, name in PRINTERS.items() %}<option value="{{ id }}" {% if id == printer %}selected{% endif %}>{{ name }}</option>{% endfor %}
+  </select>
+  <select name="status" aria-label="Статус"><option value="">Усі статуси</option>
+    <option value="open" {% if status == "open" %}selected{% endif %}>Не вирішені</option>
+    <option value="done" {% if status == "done" %}selected{% endif %}>Вирішені</option>
+  </select>
+  <button>Показати</button>
+</form>
+<a class="button primary" href="{{ url_for('error_form') }}">Записати помилку</a>
+{% for r in rows %}
+<article>
+  <div class="info">
+    <span class="{{ 'ok' if r.done else 'bad' }}">{{ "Вирішено" if r.done else "Не вирішено" }}</span>
+    <b>{{ r.text }}</b>
+    <span class="sub">{{ PRINTERS[r.printer] }} · {{ r.happened }}{% if r.filament %} · {{ r.filament }}{% endif %} · записано: {{ r.author }}</span>
+    {% if r.code %}<span>Код: {{ r.code }}</span>{% endif %}
+    {% if r.fix %}<span>Рішення: {{ r.fix }}</span>{% endif %}
+  </div>
+  <a class="button" href="{{ url_for('error_form', row_id=r.id) }}">Змінити</a>
+</article>
+{% else %}
+<p class="sub">Записів немає.</p>
+{% endfor %}
+{% endblock %}

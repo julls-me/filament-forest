@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="post" class="stack">
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <label>Тип <select name="type">{% for t in TYPES %}<option {% if row and row.type == t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+  <label>Назва кольору <input name="color" list="colors" autocomplete="off" required maxlength="120" value="{{ row.color if row }}"></label>
+  <label>Відтінок <input name="hex" type="color" value="{{ row.hex if row else '#0a7d45' }}"></label>
+  <label>Виробник <input name="maker" list="makers" autocomplete="off" required maxlength="120" value="{{ row.maker if row }}"></label>
+  <label>Кількість котушок <input name="count" type="number" min="0" max="9999" required value="{{ row.count if row else 1 }}"></label>
+  <datalist id="colors">{% for v in colors %}<option value="{{ v }}"></option>{% endfor %}</datalist>
+  <datalist id="makers">{% for v in makers %}<option value="{{ v }}"></option>{% endfor %}</datalist>
+  <button class="primary">Зберегти</button>
+</form>
+{% if row %}{% set table = "filament" %}{% include "delete.html" %}{% endif %}
+{% endblock %}

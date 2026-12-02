@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="post" class="stack">
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <label>Ім'я <input name="name" required autocomplete="username"></label>
+  <label>Пароль <input name="password" type="password" required autocomplete="current-password"></label>
+  <button class="primary">Увійти</button>
+</form>
+{% endblock %}

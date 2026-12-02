@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="bar">
+  {% for key, name in periods.items() %}<a class="button {{ 'primary' if key == period }}" href="{{ url_for('stats', period=key) }}">{{ name }}</a>{% endfor %}
+</div>
+<div class="tiles">
+  <div><span class="sub">Витрачено котушок</span><b>{{ s.total }}</b></div>
+  <div><span class="sub">У середньому за день</span><b>{{ "%.2f"|format(s.per_day) }}</b></div>
+  <div><span class="sub">У середньому за місяць</span><b>{{ "%.1f"|format(s.per_month) }}</b></div>
+</div>
+<p class="sub">Середнє пораховане за {{ s.days }} дн. обліку. Місячне = денне × 30,4.{% if s.days < 30 %} Даних ще менше місяця, тому це лише орієнтир.{% endif %}</p>
+<h2>Витрати {{ "по днях" if period in ("week", "month") else "по місяцях" }}</h2>
+{% if s.total %}
+<p class="sub">Найбільше за {{ "день" if period in ("week", "month") else "місяць" }}: {{ s.peak }}. Наведи або натисни на стовпчик.</p>
+<div class="scroll"><div class="chart">
+  {% for label, value in s.bars %}
+  <div class="col" tabindex="0" aria-label="{{ label }}: {{ value }}" data-tip="{{ label }}: {{ value }}">
+    <div class="plot">{% if value %}<i style="height: {{ (value / s.peak * 100)|round(1) }}%"></i>{% endif %}</div>
+    <small>{% if loop.index0 % ((s.bars|length + 6) // 7) == 0 %}{{ label }}{% endif %}</small>
+  </div>
+  {% endfor %}
+</div></div>
+<p id="tip" role="status"></p>
+<h2>Який філамент витрачався</h2>
+<table>{% for label, n in s.by_label %}<tr><td>{{ label }}</td><td>{{ n }}</td></tr>{% endfor %}</table>
+<details><summary>Таблиця за датами</summary>
+  <table>{% for label, value in s.bars if value %}<tr><td>{{ label }}</td><td>{{ value }}</td></tr>{% endfor %}</table>
+</details>
+{% else %}
+<p class="sub">За цей період витрат немає. Коли котушка закінчиться, натисни «−» біля філаменту, і вона з'явиться тут.</p>
+{% endif %}
+{% if recent %}
+<h2>Останні списання</h2>
+{% for r in recent %}
+<article><div class="info"><b>{{ r.label }}</b><span class="sub">{{ r.used_at }} · {{ r.author }}</span></div>
+  <form method="post" action="{{ url_for('undo', row_id=r.id) }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><button>Скасувати</button></form>
+</article>
+{% endfor %}
+{% endif %}
+<script src="{{ url_for('static', filename='chart.js') }}"></script>
+{% endblock %}
